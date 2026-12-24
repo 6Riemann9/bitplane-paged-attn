@@ -16,7 +16,6 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
-import math
 import threading
 from typing import Any, Iterator
 from weakref import WeakKeyDictionary

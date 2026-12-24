@@ -1,14 +1,16 @@
 """
-Bit-Plane Paged Attention 核心包。
+Bit-Plane Paged Attention core package.
 
-面向混合架构（Hybrid）与 GQA 长上下文大模型的无驱逐、PagedAttention 兼容
-嵌套双位面量化（2-bit Base + 按需 Top-k / Single-Pass Anchor-Gated 2-bit Residual）及融合 Triton GPU 解码算子库。
+Eviction-free, PagedAttention-compatible reversible 2+2 bit-plane KV-cache quantization
+(2-bit Base + on-demand Dual-Stream / Anchor-Gated 2-bit Residual) and fused Triton GPU
+decoding kernels for GQA and Hybrid Attention LLMs.
 """
 
-from .hf_cache import (
-    BitPlaneCacheLayer,
-    BitPlaneDynamicCache,
-)
+from __future__ import annotations
+
+from importlib import import_module
+from typing import Any
+
 from .packed_cache import (
     PackedBitPlaneKVCache,
     PagedBitPlaneKVPool,
@@ -25,15 +27,18 @@ from .quant_bitplane import (
     quantize_nested_4bit_bitplane,
     quantize_uniform_2bit,
 )
-from .triton_kernels import (
-    triton_bitplane_decode,
-    triton_bitplane_dualstream_decode,
-    triton_bitplane_gated_decode,
-    triton_fp16_paged_decode,
-    triton_int4_paged_decode,
-    triton_paged_bitplane_dualstream_decode,
-    triton_paged_int4_decode,
-)
+
+_LAZY_EXPORTS: dict[str, str] = {
+    "BitPlaneCacheLayer": ".hf_cache",
+    "BitPlaneDynamicCache": ".hf_cache",
+    "triton_bitplane_decode": ".triton_kernels",
+    "triton_bitplane_dualstream_decode": ".triton_kernels",
+    "triton_bitplane_gated_decode": ".triton_kernels",
+    "triton_fp16_paged_decode": ".triton_kernels",
+    "triton_int4_paged_decode": ".triton_kernels",
+    "triton_paged_bitplane_dualstream_decode": ".triton_kernels",
+    "triton_paged_int4_decode": ".triton_kernels",
+}
 
 __all__ = [
     "BitPlaneCacheLayer",
@@ -58,3 +63,17 @@ __all__ = [
     "triton_paged_int4_decode",
     "unpack_2bit_quadrants",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    module_name = _LAZY_EXPORTS.get(name)
+    if module_name is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    module = import_module(module_name, __name__)
+    value = getattr(module, name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))

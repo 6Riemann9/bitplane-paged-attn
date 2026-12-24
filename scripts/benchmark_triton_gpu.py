@@ -503,7 +503,16 @@ def _build_recall_docs(tokenizer: Any, device: torch.device) -> list[dict[str, A
     need = PREFIX_LEN + recall_steps
     docs_out: list[dict[str, Any]] = []
     for name, fp in corpus_paths:
-        txt = fp.read_text(encoding="utf-8") if fp.exists() else _load_doc_pair()[0]
+        if name == "triton_kernels.py":
+            kdir = PROJECT_ROOT / "src" / "bitplane_attn" / "kernels"
+            kfiles = sorted(kdir.glob("*.py")) if kdir.is_dir() else []
+            txt = (
+                "\n\n".join(p.read_text(encoding="utf-8") for p in kfiles)
+                if kfiles
+                else (fp.read_text(encoding="utf-8") if fp.exists() else _load_doc_pair()[0])
+            )
+        else:
+            txt = fp.read_text(encoding="utf-8") if fp.exists() else _load_doc_pair()[0]
         if name == "hf_cache_and_quant.py":
             hf_fp = PROJECT_ROOT / "src" / "bitplane_attn" / "hf_cache.py"
             if hf_fp.exists():

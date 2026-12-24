@@ -1,0 +1,23 @@
+name: Bug Report
+description: Report a numerical mismatch, Triton compilation issue, or Hugging Face cache bug
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Hardware & Software Environment
+      placeholder: "e.g., RTX 5070 Ti (sm_120), Python 3.11, PyTorch 2.9.1+cu128, Triton 3.5.1"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+    validations:
+      required: true

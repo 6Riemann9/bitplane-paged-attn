@@ -5,21 +5,58 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bitplane-paged-attn"
 version = "0.1.0"
-description = "面向混合架构长上下文大模型的位面渐进式页级 KV-Cache 解码研究与 Triton 算子实现"
+description = "Zero-eviction Bit-Plane Paged Attention with Anisotropic GQA Routing and Zero-Branch Dual-Stream Triton Kernels for Hybrid & GQA LLMs"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "mizu" }]
 requires-python = ">=3.11"
+keywords = [
+    "triton",
+    "kv-cache",
+    "paged-attention",
+    "llm-inference",
+    "quantization",
+    "gqa",
+    "pytorch",
+    "mlsys",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "torch>=2.8.0",
-    "transformers>=5.0.0",
-    "accelerate>=1.0.0",
-    "safetensors>=0.4.0",
     "numpy>=1.26.0",
-    "scipy>=1.11.0",
-    "matplotlib>=3.8.0",
     "einops>=0.7.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0.0"]
+hf = [
+    "transformers>=5.0.0",
+    "accelerate>=1.0.0",
+    "safetensors>=0.4.0",
+]
+bench = [
+    "scipy>=1.11.0",
+    "matplotlib>=3.8.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.8.0",
+]
+all = [
+    "bitplane-paged-attn[hf,bench,dev]",
+]
+
+[project.urls]
+Homepage = "https://github.com/6Riemann9/bitplane-paged-attn"
+Repository = "https://github.com/6Riemann9/bitplane-paged-attn"
+Issues = "https://github.com/6Riemann9/bitplane-paged-attn/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -27,3 +64,15 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = [
+    "cuda: tests requiring a CUDA GPU and Triton runtime",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]

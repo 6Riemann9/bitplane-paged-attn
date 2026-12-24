@@ -645,7 +645,12 @@ def run_long_ppl_benchmarks(
     eval_steps = 128
 
     readme_txt = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
-    kern_txt = (PROJECT_ROOT / "src" / "bitplane_attn" / "triton_kernels.py").read_text(encoding="utf-8")
+    kernels_dir = PROJECT_ROOT / "src" / "bitplane_attn" / "kernels"
+    kernel_files = sorted(kernels_dir.glob("*.py")) if kernels_dir.is_dir() else []
+    if kernel_files:
+        kern_txt = "\n\n".join(p.read_text(encoding="utf-8") for p in kernel_files)
+    else:
+        kern_txt = (PROJECT_ROOT / "src" / "bitplane_attn" / "triton_kernels.py").read_text(encoding="utf-8")
     doc_streams = [
         corpus_ids[:36000],
         (tokenizer.encode(readme_txt + "\n\n" + kern_txt, add_special_tokens=False) * 6)[:36000],
